@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OnomiumROM: minimal, smooth, no bloat -->
+    <bool name="config_enableAutoPowerModes">true</bool>
+    <bool name="config_supportDoubleTapWake">true</bool>
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+    <bool name="config_enableTransitionAnimation">true</bool>
+</resources>

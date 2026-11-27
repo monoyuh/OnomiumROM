@@ -1,0 +1,72 @@
+name: Build OnomiumROM (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Device"
+        default: "willow"
+        type: choice
+        options: [willow, ginkgo]
+      variant:
+        description: "Variant"
+        default: "userdebug"
+        type: choice
+        options: [userdebug, user, eng]
+      sync:
+        description: "Run repo sync before build"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Must be a self-hosted runner with 300GB+ free, 16GB+ RAM, AOSP deps.
+    runs-on: [self-hosted, linux, x64, onomium]
+    timeout-minutes: 720
+    env:
+      AOSP_ROOT: /run/media/mono/G/aosp-onomium-11
+      JOBS: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: onomium
+
+      - name: Setup/sync AOSP
+        run: |
+          set -euo pipefail
+          export AOSP_ROOT="$AOSP_ROOT"
+          mkdir -p "$AOSP_ROOT"
+          if [ ! -d "$AOSP_ROOT/.repo" ] || [ "${{ inputs.sync }}" = "true" ]; then
+            cd "$AOSP_ROOT"
+            repo init -u https://android.googlesource.com/platform/manifest -b android-11.0.0_r48 --depth=1
+            mkdir -p .repo/local_manifests
+            cp "$GITHUB_WORKSPACE/onomium/manifest/onomium-willow.xml" .repo/local_manifests/
+            repo sync -c --no-clone-bundle --no-tags --optimized-fetch -j4
+          fi
+
+      - name: Apply Onomium patches
+        run: |
+          bash "$GITHUB_WORKSPACE/onomium/scripts/apply-onomium-patches.sh" "$AOSP_ROOT"
+          bash "$GITHUB_WORKSPACE/onomium/scripts/strip-bloat.sh" "$AOSP_ROOT"
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          cd "$AOSP_ROOT"
+          source build/envsetup.sh
+          lunch onomium_${{ inputs.device }}-${{ inputs.variant }} || lunch onomium_ginkgo-${{ inputs.variant }}
+          mka bacon -j${JOBS}
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnomiumROM-${{ inputs.device }}-${{ inputs.variant }}
+          path: |
+            /run/media/mono/G/aosp-onomium-11/out/target/product/*/Onomium*.zip
+            /run/media/mono/G/aosp-onomium-11/out/target/product/*/onomium*.zip
+            /run/media/mono/G/aosp-onomium-11/out/target/product/*/*-ota-*.zip
+          if-no-files-found: warn
