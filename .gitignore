@@ -1,0 +1,7 @@
+out/
+build/
+.repo/
+*.img
+*.zip
+*.log
+.DS_Store
