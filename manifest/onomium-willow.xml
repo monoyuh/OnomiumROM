@@ -13,8 +13,6 @@
   <!-- Vendor blobs (proprietary) -->
   <project path="vendor/xiaomi/ginkgo" name="ArrowOS-Devices/android_vendor_xiaomi_ginkgo" remote="github" revision="arrow-11.0" />
   <project path="vendor/xiaomi/trinket-common" name="ArrowOS-Devices/android_vendor_xiaomi_trinket-common" remote="github" revision="arrow-11.0" />
-  <project path="vendor/xiaomi/miuicamera" name="ArrowOS-Devices/android_vendor_miuicamera" remote="github" revision="arrow-11.0" />
-
   <!-- Kernel (OnomiumNEXT preferred; fallback to Arrow kernel tree if needed) -->
   <project path="kernel/xiaomi/ginkgo" name="OnomiumNEXT" remote="onomium" revision="main" />
 
