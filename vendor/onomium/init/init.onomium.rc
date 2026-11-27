@@ -1,0 +1,6 @@
+# OnomiumROM init hook
+on property:sys.boot_completed=1
+    exec_background u:r:su:s0 root root -- /vendor/bin/onomium-apply-profile ${persist.onomium.profile}
+
+on property:persist.onomium.profile=*
+    exec_background u:r:su:s0 root root -- /vendor/bin/onomium-apply-profile ${persist.onomium.profile}

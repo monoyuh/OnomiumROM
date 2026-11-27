@@ -1,23 +1,30 @@
 # OnomiumROM
 
-Extremely minimal, fast Android 11 ROM for Redmi Note 8/8T (`ginkgo`/`willow`, trinket/sm6125).
+Extremely minimal, smooth, maintainable Android 11 (AOSP) ROM for Redmi Note 8/8T (`ginkgo`/`willow`, trinket/sm6125).
+
+## Principles
+- **No bloat, no GApps**.
+- **Fast but safe** - performance profile stays within known-stable hardware limits.
+- **Stable by default** - balanced profile is default.
+- **Battery-aware** - dedicated battery profile.
 
 ## Profiles
 
 | Profile | Goal | Default |
 |---|---|---|
-| `performance` | Max usable speed, low latency, aggressive boosts within safe limits | - |
-| `balanced` | Extremely stable daily driver, smooth, no risky tuning | yes |
-| `battery` | Strong battery saving, restrained clocks/boosts/background work | - |
+| `performance` | Max usable speed, low latency, aggressive but safe schedutil/input boost | - |
+| `balanced` | Extremely stable daily driver, smooth, conservative tuning | yes |
+| `battery` | Strong battery saving, capped freqs/boosts, more aggressive VM/I/O power saving | - |
+
+Runtime switch: `setprop persist.onomium.profile performance|balanced|battery`
+
+## Repo layout
+- `manifest/` - AOSP 11 manifest/local manifest template
+- `vendor/onomium/` - ROM product makefiles, init hook, profile applier
+- `profiles/` - source-of-truth profile configs
+- `scripts/` - setup/build helpers
+- `docs/` - build plan and notes
+- `.github/workflows/` - validation CI (full ROM build not on GitHub-hosted runners)
 
 ## Status
-
-Bootstrap stage. This repo will define the ROM manifest, device integration, and profile system on top of Android 11.
-
-## Layout (planned)
-
-- `manifest/` - repo manifest / roomservice
-- `device/` - willow/ginkgo device integration notes/overlays
-- `profiles/` - performance/balanced/battery profile definitions
-- `scripts/` - build/apply helpers
-- `docs/` - decisions, flashing, build notes
+Bootstrap/scaffolding stage. Next: wire real device/vendor trees for willow, create `onomium_willow` product, and do first local build.
