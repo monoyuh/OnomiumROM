@@ -70,3 +70,6 @@ mkdir -p .repo/local_manifests   # copy ginkgo.xml from onomium-manifest here
 repo sync -j8 --force-sync
 source build/envsetup.sh && breakfast ginkgo && mka bacon -j8
 ```
+
+## Reference forks
+See [FORKS.md](FORKS.md) — curated index of ginkgo/SM6125 kernels, device trees, vendor trees and LineageOS core components used as diff references.
